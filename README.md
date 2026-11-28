@@ -2,7 +2,7 @@
 
 # 0tab
 
-A ⌘⇥ replacement for macOS. Hold ⌘, press ⇥, and a disk of your running apps opens around
+A ⌘Tab replacement for macOS. Hold ⌘, press Tab, and a disk of your running apps opens around
 the cursor. Point towards an app and release ⌘ to switch.
 
 Heavily inspired by [Pieoneer](https://appahead.studio/apps/pieoneer/), but it fixes some
@@ -29,8 +29,8 @@ The project is signed with my development team. To build it yourself, set your o
 
 | Input | Action |
 | --- | --- |
-| ⌘⇥ | Open the disk |
-| Mouse, ⇥, ⇧⇥ | Choose an app |
+| ⌘Tab | Open the disk |
+| Mouse, Tab, ⇧Tab | Choose an app |
 | Release ⌘ or click | Switch to it |
 | esc | Close |
 | ⌘, or double click the centre | Settings |

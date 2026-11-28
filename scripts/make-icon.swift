@@ -74,7 +74,7 @@ func drawIcon(in context: CGContext) {
     context.strokeEllipse(in: CGRect(x: center.x - outer, y: center.y - outer, width: outer * 2, height: outer * 2))
     context.strokeEllipse(in: CGRect(x: center.x - inner, y: center.y - inner, width: inner * 2, height: inner * 2))
 
-    // Highlighted slice, one step clockwise from the top: the app ⌘⇥ lands on.
+    // Highlighted slice, one step clockwise from the top: the app ⌘Tab lands on.
     let slots = 8
     let step = 2 * CGFloat.pi / CGFloat(slots)
     let selected = 1

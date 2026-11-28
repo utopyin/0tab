@@ -15,7 +15,7 @@ enum SwitcherCommand: Sendable {
     case hideSelected
 }
 
-/// A session-level event tap that takes ⌘⇥ away from the system switcher.
+/// A session-level event tap that takes ⌘Tab away from the system switcher.
 ///
 /// The tap sits ahead of the Dock's own hot key handling, so swallowing the Tab key-down is
 /// enough to keep the native switcher from ever seeing it. While a session is running every
@@ -122,7 +122,7 @@ final class KeyboardTap: @unchecked Sendable {
                 }
                 if Self.isSwitcherShortcut(key: key, flags: flags) {
                     state.swallowedKeys.insert(key)
-                    // Still swallowed, so a held ⇥ can never reach the system switcher.
+                    // Still swallowed, so a held Tab can never reach the system switcher.
                     if isRepeat { return .swallow(nil) }
                     state.sessionActive = true
                     return .swallow(.begin(reverse: flags.contains(.maskShift)))
@@ -153,7 +153,7 @@ final class KeyboardTap: @unchecked Sendable {
         }
     }
 
-    /// ⌘⇥ and ⌘⇧⇥. Combinations that add ⌃ or ⌥ are left to whoever else wants them.
+    /// ⌘Tab and ⌘⇧Tab. Combinations that add ⌃ or ⌥ are left to whoever else wants them.
     private static func isSwitcherShortcut(key: Int64, flags: CGEventFlags) -> Bool {
         key == Int64(kVK_Tab)
             && flags.contains(.maskCommand)

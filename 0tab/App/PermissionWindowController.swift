@@ -57,11 +57,11 @@ private struct PermissionView: View {
                 .resizable()
                 .frame(width: 72, height: 72)
 
-            Text("Allow 0tab to replace ⌘⇥")
+            Text("Allow 0tab to replace ⌘Tab")
                 .font(.title2.weight(.semibold))
 
             Text(
-                "0tab has to see ⌘⇥ before macOS does, and that needs Accessibility access. Turn on 0tab in System Settings and the disk starts working right away."
+                "0tab has to see ⌘Tab before macOS does, and that needs Accessibility access. Turn on 0tab in System Settings and the disk starts working right away."
             )
             .multilineTextAlignment(.center)
             .foregroundStyle(.secondary)

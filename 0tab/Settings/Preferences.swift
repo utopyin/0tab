@@ -19,7 +19,7 @@ final class Preferences {
         didSet { defaults.set(animatesOpenAndClose, forKey: Key.animatesOpenAndClose) }
     }
 
-    /// Whether the ⌘⇥ that opens the disk already counts as a step. On, the disk opens with
+    /// Whether the ⌘Tab that opens the disk already counts as a step. On, the disk opens with
     /// the previously used app selected, as the system switcher does. Off, it opens on the
     /// current app and nothing changes until the user picks something.
     var opensOnPreviousApp: Bool {

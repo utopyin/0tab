@@ -4,11 +4,11 @@ import os
 
 private let log = Logger(subsystem: "com.utopy.zerotab", category: "switcher")
 
-/// Runs a switching session: from ⌘⇥ going down to ⌘ coming back up.
+/// Runs a switching session: from ⌘Tab going down to ⌘ coming back up.
 @MainActor
 final class SwitcherController {
     var onOpenSettings: (() -> Void)?
-    /// While true ⌘⇥ is still taken from the system, but the disk stays closed.
+    /// While true ⌘Tab is still taken from the system, but the disk stays closed.
     var isSuspended = false
 
     private let catalog: AppCatalog
@@ -56,7 +56,7 @@ final class SwitcherController {
         }
     }
 
-    /// Starts intercepting ⌘⇥. Returns `false` until Accessibility access is granted.
+    /// Starts intercepting ⌘Tab. Returns `false` until Accessibility access is granted.
     func startListening() -> Bool {
         if tap == nil {
             tap = KeyboardTap { [weak self] command in self?.handle(command) }
@@ -145,7 +145,7 @@ final class SwitcherController {
             y: min(max(mouse.y, bounds.minY), max(bounds.minY, bounds.maxY))
         )
 
-        // The disk opens on the current app, the first in the list. If the opening ⌘⇥ counts
+        // The disk opens on the current app, the first in the list. If the opening ⌘Tab counts
         // as a step it moves on from there, like the system switcher: forwards to the app used
         // just before, or backwards with ⇧. When the app in front is not on the disk at all,
         // the first app already is the one used just before.
@@ -332,7 +332,7 @@ final class SwitcherController {
         var appCount: Int?
         /// Show exactly these app bundles, in this order.
         var appPaths: [String]?
-        /// Act like this many presses of ⇥ once the disk is open.
+        /// Act like this many presses of Tab once the disk is open.
         var steps: Int?
         /// Put this image behind the disk, in the middle of the main screen.
         var backdropPath: String?

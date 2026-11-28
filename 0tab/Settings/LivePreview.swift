@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The disk shown in the settings window: the apps ⌘⇥ would show right now, kept up to date
+/// The disk shown in the settings window: the apps ⌘Tab would show right now, kept up to date
 /// as apps launch, quit or get ignored. The selection follows the mouse, as on the real disk.
 @MainActor
 final class LivePreview {
