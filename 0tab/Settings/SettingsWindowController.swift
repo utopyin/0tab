@@ -39,7 +39,10 @@ final class SettingsWindowController {
             onVisibilityChange?(true)
         }
 
-        window.makeKeyAndOrderFront(nil)
+        // 0tab stays inactive, so ordering front alone would leave the panel behind the
+        // active app's windows.
+        window.orderFrontRegardless()
+        window.makeKey()
     }
 
     func dismiss() {
@@ -102,6 +105,8 @@ final class SettingsWindowController {
             window.standardWindowButton(button)?.isHidden = true
         }
         window.isReleasedWhenClosed = false
+        // Above the active app's windows, which a panel of an inactive app is not by default.
+        window.level = .floating
         window.hidesOnDeactivate = false
         window.becomesKeyOnlyIfNeeded = false
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
