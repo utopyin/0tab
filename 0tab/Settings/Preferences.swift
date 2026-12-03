@@ -30,7 +30,10 @@ final class Preferences {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        defaults.register(defaults: [Key.animatesOpenAndClose: true])
+        defaults.register(defaults: [
+            Key.animatesOpenAndClose: true,
+            Key.opensOnPreviousApp: true,
+        ])
         ignoredBundleIDs = Set(defaults.stringArray(forKey: Key.ignoredBundleIDs) ?? [])
         animatesOpenAndClose = defaults.bool(forKey: Key.animatesOpenAndClose)
         opensOnPreviousApp = defaults.bool(forKey: Key.opensOnPreviousApp)
