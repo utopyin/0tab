@@ -43,6 +43,7 @@ final class SettingsWindowController {
         // active app's windows.
         window.orderFrontRegardless()
         window.makeKey()
+        window.insetCloseButton()
     }
 
     func dismiss() {
@@ -130,7 +131,8 @@ final class SettingsWindowController {
         )
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+        // The close button stays: it hides the window (see `performClose`) without quitting.
+        for button in [NSWindow.ButtonType.miniaturizeButton, .zoomButton] {
             window.standardWindowButton(button)?.isHidden = true
         }
         window.isReleasedWhenClosed = false
@@ -187,6 +189,27 @@ final class SettingsWindowController {
 
 final class SettingsWindow: NSPanel {
     var onDismiss: (() -> Void)?
+
+    /// How far the close button sits inward from where AppKit puts it.
+    private static let closeButtonInset = CGVector(dx: 3, dy: 3)
+    private var closeButtonDefaultOrigin: NSPoint?
+
+    /// Moves the close button a little towards the centre. AppKit lays the title bar out
+    /// again on some state changes, so this is applied every time the window is shown or
+    /// becomes key, always from the origin AppKit first chose.
+    func insetCloseButton() {
+        guard let button = standardWindowButton(.closeButton) else { return }
+        let base = closeButtonDefaultOrigin ?? button.frame.origin
+        closeButtonDefaultOrigin = base
+        // The title bar is y-up, so moving down lowers y.
+        button.setFrameOrigin(
+            NSPoint(x: base.x + Self.closeButtonInset.dx, y: base.y - Self.closeButtonInset.dy))
+    }
+
+    override func becomeKey() {
+        super.becomeKey()
+        insetCloseButton()
+    }
 
     override var canBecomeKey: Bool { true }
 
