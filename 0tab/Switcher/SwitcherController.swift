@@ -34,7 +34,15 @@ final class SwitcherController {
     private var mouseEngaged = false
     private var engageDistance: CGFloat = 0
 
+    /// The settings button, in screen coordinates, while it is shown.
+    private var settingsButtonFrame: CGRect?
+    private var settingsButtonTimer: Timer?
+
     private static let engageDistanceOnOpen: CGFloat = 3
+    /// How long the disk has to stay open before the settings button shows up.
+    private static let settingsButtonDelay: TimeInterval = 3
+    /// Gap between the ring and the settings button.
+    private static let settingsButtonGap: CGFloat = 16
     private static let engageDistanceAfterKey: CGFloat = 12
 
     init(catalog: AppCatalog, preferences: Preferences) {
@@ -180,6 +188,7 @@ final class SwitcherController {
         panel.setFrame(screen.frame, display: false)
         panel.orderFrontRegardless()
         startPolling()
+        scheduleSettingsButton(on: screen)
         guard animated else { return }
 
         // One run loop turn later, so the collapsed state is on screen to animate from.
@@ -220,6 +229,11 @@ final class SwitcherController {
         tap?.endSession()
         pollTimer?.invalidate()
         pollTimer = nil
+        settingsButtonTimer?.invalidate()
+        settingsButtonTimer = nil
+        settingsButtonFrame = nil
+        withoutAnimation { model.isSettingsButtonHovered = false }
+        withAnimation(.easeOut(duration: 0.11)) { model.showsSettingsButton = false }
 
         guard preferences.animatesOpenAndClose else {
             panel.orderOut(nil)
@@ -240,6 +254,49 @@ final class SwitcherController {
                 self.model.isExpanded = false
             }
         }
+    }
+
+    // MARK: - Settings button
+
+    /// Shows the settings button once the disk has been held open for a while: someone
+    /// lingering on the disk is a good moment to learn the settings exist.
+    private func scheduleSettingsButton(on screen: NSScreen) {
+        settingsButtonTimer?.invalidate()
+        settingsButtonFrame = nil
+        withoutAnimation {
+            model.showsSettingsButton = false
+            model.isSettingsButtonHovered = false
+        }
+
+        // Under the disk, or above it when there is no room left on screen below.
+        let size = SettingsButton.size
+        let distance = model.layout.outerRadius + Self.settingsButtonGap + size.height / 2
+        let margin: CGFloat = 8
+        let below = center.y - distance
+        let y = below - size.height / 2 >= screen.visibleFrame.minY + margin ? below : center.y + distance
+        let frame = CGRect(
+            x: center.x - size.width / 2, y: y - size.height / 2, width: size.width, height: size.height)
+
+        let overlayCenter = CGPoint(x: frame.midX - screen.frame.minX, y: screen.frame.maxY - frame.midY)
+
+        let session = sessionID
+        let timer = Timer(timeInterval: Self.settingsButtonDelay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isActive, self.sessionID == session else { return }
+                self.settingsButtonFrame = frame
+                self.withoutAnimation {
+                    self.model.settingsButtonCenter = overlayCenter
+                    self.model.isSettingsButtonHovered = frame.contains(NSEvent.mouseLocation)
+                }
+                withAnimation(.spring(duration: 0.3, bounce: 0.2)) { self.model.showsSettingsButton = true }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        settingsButtonTimer = timer
+    }
+
+    private func isOnSettingsButton(_ point: CGPoint) -> Bool {
+        settingsButtonFrame?.contains(point) ?? false
     }
 
     private func withoutAnimation(_ changes: () -> Void) {
@@ -266,10 +323,15 @@ final class SwitcherController {
         #endif
 
         let mouse = NSEvent.mouseLocation
+        let onSettingsButton = isOnSettingsButton(mouse)
+        if model.isSettingsButtonHovered != onSettingsButton {
+            model.isSettingsButtonHovered = onSettingsButton
+        }
         if !mouseEngaged, hypot(mouse.x - mouseAnchor.x, mouse.y - mouseAnchor.y) > engageDistance {
             mouseEngaged = true
         }
-        if mouseEngaged, mouse != lastMouse {
+        // Pointing at the settings button leaves the selection where it was.
+        if mouseEngaged, mouse != lastMouse, !onSettingsButton {
             selectNearest(to: mouse)
         }
         lastMouse = mouse
@@ -292,6 +354,10 @@ final class SwitcherController {
 
     private func handleClick(at point: CGPoint, clickCount: Int) {
         guard isActive else { return }
+        if isOnSettingsButton(point) {
+            openSettings()
+            return
+        }
         let distance = hypot(point.x - center.x, point.y - center.y)
 
         // The empty middle is reserved: a double click there opens the settings.

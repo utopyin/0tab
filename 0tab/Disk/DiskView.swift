@@ -5,10 +5,53 @@ struct DiskOverlay: View {
     let model: DiskModel
 
     var body: some View {
-        DiskView(model: model)
-            .position(model.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea()
+        ZStack {
+            DiskView(model: model)
+                .position(model.center)
+            if model.showsSettingsButton {
+                SettingsButton(isHovered: model.isSettingsButtonHovered)
+                    .position(model.settingsButtonCenter)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
+    }
+}
+
+/// Shown under the disk when it has been held open for a while, as a way to find the
+/// settings. Display only: the panel's click handling decides what a click on it does.
+struct SettingsButton: View {
+    static let size = CGSize(width: 116, height: 32)
+
+    let isHovered: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let isDark = colorScheme == .dark
+        let shape = Capsule(style: .continuous)
+        Label("Settings", systemImage: "gearshape")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(isDark ? Color.white.opacity(0.9) : Color.black.opacity(0.78))
+            .frame(width: Self.size.width, height: Self.size.height)
+            .background {
+                ZStack {
+                    shape
+                        .fill(.black)
+                        .shadow(color: .black.opacity(isDark ? 0.36 : 0.2), radius: 12, y: 5)
+                    VisualEffectBackdrop(material: .hudWindow, blending: .behindWindow)
+                        .clipShape(shape)
+                    shape.fill(
+                        isHovered
+                            ? (isDark ? Color.white.opacity(0.16) : Color.white.opacity(0.6))
+                            : (isDark ? Color.black.opacity(0.16) : Color.white.opacity(0.28)))
+                    shape
+                        .stroke(.white.opacity(isDark ? 0.2 : 0.6), lineWidth: 1)
+                        .blendMode(.plusLighter)
+                }
+            }
+            .scaleEffect(isHovered ? 1.04 : 1)
+            .animation(.spring(duration: 0.2, bounce: 0.3), value: isHovered)
     }
 }
 

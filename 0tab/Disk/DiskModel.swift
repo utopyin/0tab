@@ -20,6 +20,12 @@ final class DiskModel {
     /// Closes the hole down to size and brings the icons in.
     var isExpanded = false
 
+    /// The settings button that shows up once the disk has been held open for a while.
+    var showsSettingsButton = false
+    var isSettingsButtonHovered = false
+    /// Centre of the settings button in the overlay's coordinate space (top-left origin).
+    var settingsButtonCenter: CGPoint = .zero
+
     var selectedApp: AppItem? {
         guard let selectedIndex, apps.indices.contains(selectedIndex) else { return nil }
         return apps[selectedIndex]
