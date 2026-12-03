@@ -22,6 +22,8 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 VStack(spacing: 0) {
+                    SettingRow("Open at login", isOn: $preferences.opensAtLogin)
+                    Divider().padding(.horizontal, 12)
                     SettingRow("Open on the previous app", isOn: $preferences.opensOnPreviousApp)
                     Divider().padding(.horizontal, 12)
                     SettingRow("Animate opening and closing", isOn: $preferences.animatesOpenAndClose)
@@ -45,6 +47,7 @@ struct SettingsView: View {
         }
         .ignoresSafeArea()
         .onChange(of: preferences.ignoredBundleIDs) { preview.refresh() }
+        .onAppear { preferences.refreshOpensAtLogin() }
     }
 }
 

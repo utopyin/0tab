@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import ServiceManagement
 
 /// Everything the user can change, kept in the user defaults.
 @MainActor
@@ -32,6 +33,27 @@ final class Preferences {
         didSet { defaults.set(confirmsQuit, forKey: Key.confirmsQuit) }
     }
 
+    /// Whether macOS opens 0tab at login. The system keeps this, not the user defaults, so it
+    /// also reflects changes made in System Settings > General > Login Items.
+    var opensAtLogin: Bool {
+        get { loginItemEnabled }
+        set {
+            guard newValue != loginItemEnabled else { return }
+            do {
+                if newValue {
+                    try SMAppService.mainApp.register()
+                } else {
+                    try SMAppService.mainApp.unregister()
+                }
+            } catch {
+                NSLog("0tab: could not change the login item: \(error)")
+            }
+            loginItemEnabled = SMAppService.mainApp.status == .enabled
+        }
+    }
+
+    private var loginItemEnabled: Bool
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -45,6 +67,12 @@ final class Preferences {
         animatesOpenAndClose = defaults.bool(forKey: Key.animatesOpenAndClose)
         opensOnPreviousApp = defaults.bool(forKey: Key.opensOnPreviousApp)
         confirmsQuit = defaults.bool(forKey: Key.confirmsQuit)
+        loginItemEnabled = SMAppService.mainApp.status == .enabled
+    }
+
+    /// Picks up a change made in System Settings while 0tab was running.
+    func refreshOpensAtLogin() {
+        loginItemEnabled = SMAppService.mainApp.status == .enabled
     }
 
     func ignore(_ bundleID: String) {
