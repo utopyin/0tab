@@ -123,8 +123,16 @@ final class DiskInteractionView: NSView, NSDraggingSource {
     override func mouseExited(with event: NSEvent) { preview?.endHover() }
 
     override func mouseDown(with event: NSEvent) {
-        mouseDownPoint = convert(event.locationInWindow, from: nil)
         hover(event)
+        // Only a press on the selected app's icon starts a drag, not one anywhere in its slice.
+        let point = convert(event.locationInWindow, from: nil)
+        guard let preview, let selected = preview.model.selectedIndex,
+            preview.model.layout.selectedIconContains(screenOffset: offset(of: point), selected: selected)
+        else {
+            mouseDownPoint = nil
+            return
+        }
+        mouseDownPoint = point
     }
 
     override func mouseDragged(with event: NSEvent) {

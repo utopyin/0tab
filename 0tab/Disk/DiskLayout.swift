@@ -85,4 +85,12 @@ struct DiskLayout: Equatable, Sendable {
         if angle < 0 { angle += 2 * .pi }
         return Int((angle / step).rounded()) % count
     }
+
+    /// Whether a point lands on the icon of the selected app, which sits at its rest angle and
+    /// is drawn 10% larger. The offset is from the disk centre in a y-up (screen) space.
+    func selectedIconContains(screenOffset offset: CGVector, selected: Int) -> Bool {
+        let angle = restAngle(at: selected)
+        let center = CGVector(dx: iconRadius * sin(angle), dy: iconRadius * cos(angle))
+        return hypot(offset.dx - center.dx, offset.dy - center.dy) <= iconSize * 1.1 / 2
+    }
 }
