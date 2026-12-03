@@ -23,7 +23,7 @@ struct SettingsView: View {
                 VStack(spacing: 0) {
                     SettingRow("Open on the previous app", isOn: $preferences.opensOnPreviousApp)
                     Divider().padding(.horizontal, 12)
-                    SettingRow("Animations", isOn: $preferences.animatesOpenAndClose)
+                    SettingRow("Animate opening and closing", isOn: $preferences.animatesOpenAndClose)
                 }
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.quinary))
 
