@@ -9,6 +9,7 @@ final class Preferences {
         static let ignoredBundleIDs = "ignoredBundleIDs"
         static let animatesOpenAndClose = "animatesOpenAndClose"
         static let opensOnPreviousApp = "opensOnPreviousApp"
+        static let confirmsQuit = "confirmsQuit"
     }
 
     /// Apps that never appear on the disk, by bundle identifier.
@@ -26,6 +27,11 @@ final class Preferences {
         didSet { defaults.set(opensOnPreviousApp, forKey: Key.opensOnPreviousApp) }
     }
 
+    /// Whether the Quit button asks first. Turned off by the alert's "Don't ask again" checkbox.
+    var confirmsQuit: Bool {
+        didSet { defaults.set(confirmsQuit, forKey: Key.confirmsQuit) }
+    }
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -33,10 +39,12 @@ final class Preferences {
         defaults.register(defaults: [
             Key.animatesOpenAndClose: true,
             Key.opensOnPreviousApp: true,
+            Key.confirmsQuit: true,
         ])
         ignoredBundleIDs = Set(defaults.stringArray(forKey: Key.ignoredBundleIDs) ?? [])
         animatesOpenAndClose = defaults.bool(forKey: Key.animatesOpenAndClose)
         opensOnPreviousApp = defaults.bool(forKey: Key.opensOnPreviousApp)
+        confirmsQuit = defaults.bool(forKey: Key.confirmsQuit)
     }
 
     func ignore(_ bundleID: String) {

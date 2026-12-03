@@ -87,10 +87,39 @@ final class SettingsWindowController {
         }
     }
 
+    /// Quits, after asking unless the user chose not to be asked. The question is a sheet so
+    /// it shows on the panel even though 0tab is not the active app.
+    func quit() {
+        guard preferences.confirmsQuit, let window else { return NSApp.terminate(nil) }
+
+        let alert = NSAlert()
+        alert.messageText = "Quit 0tab?"
+        alert.informativeText = "⌘Tab will go back to the system switcher until you open 0tab again."
+        alert.addButton(withTitle: "Quit")
+        alert.addButton(withTitle: "Cancel")
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "Don't ask again"
+
+        isPresentingSheet = true
+        alert.beginSheetModal(for: window) { [weak self] response in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.isPresentingSheet = false
+                guard response == .alertFirstButtonReturn else {
+                    window.makeKeyAndOrderFront(nil)
+                    return
+                }
+                if alert.suppressionButton?.state == .on { self.preferences.confirmsQuit = false }
+                NSApp.terminate(nil)
+            }
+        }
+    }
+
     private func makeWindow() -> SettingsWindow {
         let view = SettingsView(
             preferences: preferences, preview: preview,
-            chooseApplications: { [weak self] in self?.chooseApplications() })
+            chooseApplications: { [weak self] in self?.chooseApplications() },
+            quit: { [weak self] in self?.quit() })
         let size = NSSize(width: SettingsView.previewSize + SettingsView.paneWidth, height: SettingsView.previewSize)
 
         let window = SettingsWindow(

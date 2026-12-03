@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Bindable var preferences: Preferences
     let preview: LivePreview
     let chooseApplications: () -> Void
+    let quit: () -> Void
 
     static let previewSize: CGFloat = 460
     static let paneWidth: CGFloat = 290
@@ -36,7 +37,7 @@ struct SettingsView: View {
                 HStack {
                     AddAppMenu(preferences: preferences, chooseApplications: chooseApplications)
                     Spacer()
-                    Button("Quit") { NSApp.terminate(nil) }
+                    Button("Quit", action: quit)
                 }
             }
             .padding(18)
