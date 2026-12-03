@@ -273,7 +273,8 @@ final class SwitcherController {
         let distance = model.layout.outerRadius + Self.settingsButtonGap + size.height / 2
         let margin: CGFloat = 8
         let below = center.y - distance
-        let y = below - size.height / 2 >= screen.visibleFrame.minY + margin ? below : center.y + distance
+        let isBelow = below - size.height / 2 >= screen.visibleFrame.minY + margin
+        let y = isBelow ? below : center.y + distance
         let frame = CGRect(
             x: center.x - size.width / 2, y: y - size.height / 2, width: size.width, height: size.height)
 
@@ -286,6 +287,7 @@ final class SwitcherController {
                 self.settingsButtonFrame = frame
                 self.withoutAnimation {
                     self.model.settingsButtonCenter = overlayCenter
+                    self.model.settingsButtonIsBelowDisk = isBelow
                     self.model.isSettingsButtonHovered = frame.contains(NSEvent.mouseLocation)
                 }
                 withAnimation(.spring(duration: 0.3, bounce: 0.2)) { self.model.showsSettingsButton = true }

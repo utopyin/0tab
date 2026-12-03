@@ -25,6 +25,8 @@ final class DiskModel {
     var isSettingsButtonHovered = false
     /// Centre of the settings button in the overlay's coordinate space (top-left origin).
     var settingsButtonCenter: CGPoint = .zero
+    /// False when the button sits above the disk because there was no room below it.
+    var settingsButtonIsBelowDisk = true
 
     var selectedApp: AppItem? {
         guard let selectedIndex, apps.indices.contains(selectedIndex) else { return nil }

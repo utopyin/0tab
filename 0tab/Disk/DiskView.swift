@@ -8,14 +8,24 @@ struct DiskOverlay: View {
         ZStack {
             DiskView(model: model)
                 .position(model.center)
-            if model.showsSettingsButton {
-                SettingsButton(isHovered: model.isSettingsButtonHovered)
-                    .position(model.settingsButtonCenter)
-                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
-            }
+            settingsButton
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
+    }
+
+    /// Grows out of the disk: it scales from its edge facing the ring and slides away from it.
+    /// Animated in place rather than with a transition, so the anchor is the button's own
+    /// edge and not a point of the full-screen overlay.
+    private var settingsButton: some View {
+        let isShown = model.showsSettingsButton
+        let isBelow = model.settingsButtonIsBelowDisk
+        return SettingsButton(isHovered: model.isSettingsButtonHovered)
+            .scaleEffect(isShown ? 1 : 0.6, anchor: isBelow ? .top : .bottom)
+            .offset(y: isShown ? 0 : (isBelow ? -12 : 12))
+            .opacity(isShown ? 1 : 0)
+            .position(model.settingsButtonCenter)
+            .allowsHitTesting(false)
     }
 }
 
